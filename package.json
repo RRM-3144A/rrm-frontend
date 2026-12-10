@@ -18,6 +18,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cypress": "^16.5.1",
     "eslint": "^9",
     "eslint-config-next": "^16.0.0",
     "typescript": "^5"
