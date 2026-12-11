@@ -4,7 +4,10 @@
 // does not enforce any limit.
 
 import {apiClient} from '@/lib/api';
+import {apiUrl} from '@/lib/config';
 import {addDays, parseTime, weekdayIndex} from '@/lib/dates';
+import {ApiError} from '@/lib/errors';
+import {readSession} from '@/lib/session';
 import {useQuery} from '@/lib/store';
 import type {Resource} from '@/lib/types';
 
@@ -102,4 +105,42 @@ export function capacityHours(resources: Resource[], startDate: string, endDate:
 /** "3,5" – Romanian decimal comma, at most one decimal. */
 export function formatHours(hours: number): string {
   return (Math.round(hours * 10) / 10).toLocaleString('ro-RO');
+}
+
+/**
+ * Downloads GET /approvals/usage/export (E1-67) as a file. A plain link cannot send the
+ * JWT, so the CSV is fetched with the Authorization header and saved from a blob URL.
+ */
+export async function downloadUsageCsv(filters: UsageFilters): Promise<void> {
+  const url = new URL(`${apiUrl.replace(/\/+$/, '')}/approvals/usage/export`);
+  for (const [key, value] of Object.entries(usageQuery(filters))) {
+    if (value !== undefined) {
+      url.searchParams.set(key, String(value));
+    }
+  }
+  const token = readSession()?.token;
+  let response: Response;
+  try {
+    response = await fetch(url, {headers: token ? {Authorization: `Bearer ${token}`} : {}});
+  } catch {
+    throw new ApiError(0, 'Nu s-a putut contacta serverul backend.');
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      response.status === 403
+        ? 'Nu ai permisiunea de a exporta aceste date.'
+        : 'Exportul nu a reușit. Încearcă din nou.',
+    );
+  }
+  const name =
+    response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ??
+    `rrm-utilizare-${filters.startDate}_${filters.endDate}.csv`;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
 }
