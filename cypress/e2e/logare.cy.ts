@@ -21,9 +21,15 @@ interface BackendUser {
   role: string;
 }
 
+interface DemoLoginResponse {
+  access_token: string;
+  user: BackendUser;
+  detail?: string;
+}
+
 /** POST /auth/demo without failing the test on 4xx, so the status can be checked. */
 function demoLogin(email: string) {
-  return cy.request<{access_token: string; user: BackendUser}>({
+  return cy.request<DemoLoginResponse>({
     method: 'POST',
     url: `${apiUrl}/auth/demo`,
     body: {email},
@@ -71,7 +77,7 @@ describe('E2E – Conectare cu o listă de e-mailuri', () => {
         cy.contains('h1', titlu).should('be.visible');
         cy.window().then((win) => {
           const session = JSON.parse(win.localStorage.getItem('rrm.session')!);
-          expect(session.token).to.be.a('string').and.not.be.empty;
+          expect(session.token).to.be.a('string').and.have.length.greaterThan(0);
         });
       });
     });
