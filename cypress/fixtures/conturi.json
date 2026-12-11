@@ -1,27 +1,294 @@
 {
   "valide": [
-    {"email": "elena.munteanu@student.usv.ro", "nume": "Elena Munteanu", "rol": "ADMIN"},
-    {"email": "radu.ciobanu@student.usv.ro", "nume": "Radu Ciobanu", "rol": "ADMIN"},
-    {"email": "ioana.popescu@student.usv.ro", "nume": "Ioana Popescu", "rol": "STUDENT"},
-    {"email": "andrei.rusu@student.usv.ro", "nume": "Andrei Rusu", "rol": "STUDENT"},
-    {"email": "maria.lungu@student.usv.ro", "nume": "Maria Lungu", "rol": "STUDENT"},
-    {"email": "vlad.grigore@student.usv.ro", "nume": "Vlad Grigore", "rol": "STUDENT"},
-    {"email": "bianca.tanase@student.usv.ro", "nume": "Bianca Tănase", "rol": "STUDENT"},
-    {"email": "cristian.moldovan@student.usv.ro", "nume": "Cristian Moldovan", "rol": "STUDENT"}
+    {
+      "email": "elena.munteanu@student.usv.ro",
+      "nume": "Elena Munteanu",
+      "rol": "ADMIN"
+    },
+    {
+      "email": "radu.ciobanu@student.usv.ro",
+      "nume": "Radu Ciobanu",
+      "rol": "ADMIN"
+    },
+    {
+      "email": "ioana.popescu@student.usv.ro",
+      "nume": "Ioana Popescu",
+      "rol": "STUDENT"
+    },
+    {
+      "email": "andrei.rusu@student.usv.ro",
+      "nume": "Andrei Rusu",
+      "rol": "STUDENT"
+    },
+    {
+      "email": "maria.lungu@student.usv.ro",
+      "nume": "Maria Lungu",
+      "rol": "STUDENT"
+    },
+    {
+      "email": "vlad.grigore@student.usv.ro",
+      "nume": "Vlad Grigore",
+      "rol": "STUDENT"
+    },
+    {
+      "email": "bianca.tanase@student.usv.ro",
+      "nume": "Bianca Tănase",
+      "rol": "STUDENT"
+    },
+    {
+      "email": "cristian.moldovan@student.usv.ro",
+      "nume": "Cristian Moldovan",
+      "rol": "STUDENT"
+    }
   ],
   "normalizate": [
-    {"descriere": "litere mari", "email": "Maria.Lungu@STUDENT.USV.RO", "userEmail": "maria.lungu@student.usv.ro"},
-    {"descriere": "spații în jur", "email": "  andrei.rusu@student.usv.ro  ", "userEmail": "andrei.rusu@student.usv.ro"}
+    {
+      "descriere": "litere mari",
+      "email": "Maria.Lungu@STUDENT.USV.RO",
+      "userEmail": "maria.lungu@student.usv.ro"
+    },
+    {
+      "descriere": "totul cu majuscule",
+      "email": "ELENA.MUNTEANU@STUDENT.USV.RO",
+      "userEmail": "elena.munteanu@student.usv.ro"
+    },
+    {
+      "descriere": "spații în jur",
+      "email": "  andrei.rusu@student.usv.ro  ",
+      "userEmail": "andrei.rusu@student.usv.ro"
+    },
+    {
+      "descriere": "tab și Enter în jur",
+      "email": "\tvlad.grigore@student.usv.ro\n",
+      "userEmail": "vlad.grigore@student.usv.ro"
+    }
   ],
   "respinse": [
-    {"descriere": "cont Gmail personal", "email": "ion.popescu@gmail.com", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "domeniul usv.ro (nu student.usv.ro)", "email": "profesor@usv.ro", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "domeniu care doar începe la fel", "email": "maria.lungu@student.usv.ro.evil.com", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "domeniu lipit de alt nume", "email": "maria.lungu@fakestudent.usv.ro", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "fără domeniu", "email": "maria.lungu", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "șir gol", "email": "", "status": 401, "mesaj": "Only @student.usv.ro"},
-    {"descriere": "cont instituțional inexistent", "email": "necunoscut@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"},
-    {"descriere": "încercare de SQL injection", "email": "x' OR '1'='1@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"},
-    {"descriere": "wildcard SQL", "email": "%@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"}
+    {
+      "descriere": "cont Gmail personal",
+      "email": "ion.popescu@gmail.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "cont Yahoo",
+      "email": "maria.lungu@yahoo.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "cont Outlook",
+      "email": "maria.lungu@outlook.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "domeniul usv.ro (profesori)",
+      "email": "profesor@usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "alt subdomeniu USV",
+      "email": "maria.lungu@eed.usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "altă universitate",
+      "email": "maria.lungu@student.tuiasi.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: studnet",
+      "email": "maria.lungu@studnet.usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: stundent",
+      "email": "maria.lungu@stundent.usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: usv.r",
+      "email": "maria.lungu@student.usv.r",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: usv.ro.",
+      "email": "maria.lungu@student.usv.ro.",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: virgulă în loc de punct",
+      "email": "maria.lungu@student,usv,ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: cratimă în loc de punct",
+      "email": "maria.lungu@student-usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "greșeală: lipsește @",
+      "email": "maria.lungustudent.usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "domeniu care doar începe la fel",
+      "email": "maria.lungu@student.usv.ro.evil.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "domeniu lipit de alt nume",
+      "email": "maria.lungu@fakestudent.usv.ro",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "domeniul pus în fața altuia",
+      "email": "student.usv.ro@gmail.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "fără domeniu",
+      "email": "maria.lungu",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "doar domeniul",
+      "email": "@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "șir gol",
+      "email": "",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "doar spații",
+      "email": "     ",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "@ dublu",
+      "email": "maria.lungu@@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "două adrese",
+      "email": "maria.lungu@student.usv.ro,elena.munteanu@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "spațiu în mijloc",
+      "email": "maria lungu@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "diacritice în nume",
+      "email": "mária.lungu@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "greșeală în nume: maira",
+      "email": "maira.lungu@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "greșeală în nume: lungu → lung",
+      "email": "maria.lung@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "nume inversat",
+      "email": "lungu.maria@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "cont instituțional inexistent",
+      "email": "necunoscut@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "adresă foarte lungă",
+      "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "SQL injection",
+      "email": "x' OR '1'='1@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "SQL comentariu",
+      "email": "elena.munteanu@student.usv.ro'--",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    },
+    {
+      "descriere": "wildcard SQL %",
+      "email": "%@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "wildcard SQL _",
+      "email": "_aria.lungu@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "script HTML (XSS)",
+      "email": "<script>alert(1)</script>@student.usv.ro",
+      "status": 401,
+      "mesaj": "Unknown demo account"
+    },
+    {
+      "descriere": "Enter în mijloc (header injection)",
+      "email": "maria.lungu@student.usv.ro\nBcc: x@gmail.com",
+      "status": 401,
+      "mesaj": "Only @student.usv.ro"
+    }
+  ],
+  "tipGresit": [
+    {
+      "descriere": "null",
+      "email": null
+    },
+    {
+      "descriere": "număr",
+      "email": 12345
+    },
+    {
+      "descriere": "listă",
+      "email": [
+        "maria.lungu@student.usv.ro"
+      ]
+    }
   ]
 }
