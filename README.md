@@ -34,3 +34,15 @@ npm run build
   `PascalCase` for React components and types, named exports for components.
 - Styles: CSS Modules next to each component, design tokens as CSS variables.
 - Layout: `src/app/` (pages), `src/components/` (shared components), `src/lib/` (API client, config).
+
+## Teste end-to-end (Cypress)
+
+Pornește backend-ul (`DEMO_LOGIN=true`, date de test din `python -m app.seed`) și `npm run dev`, apoi:
+
+```bash
+npm run cypress     # interfața Cypress (pentru demonstrație)
+npm run test:e2e    # rulare în consolă
+```
+
+`cypress/e2e/rezervare-student.cy.ts` (E1-58): studentul se conectează, rezervă un slot liber
+la „Sala de proiect C305”, vede cererea „În așteptare” în „Rezervările mele” și o anulează.
