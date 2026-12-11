@@ -51,3 +51,4 @@ Alte teste (date de test în `cypress/fixtures/`):
 - `rezervari-multiple.cy.ts`: rezervare + anulare pe 5 resurse (1–4 sloturi, cu/fără echipă) și limita de durată
 - `catalog.cy.ts`: căutare, filtru pe categorii, resursa în mentenanță
 - `acces.cy.ts`: protecția paginilor pentru vizitator, student și administrator
+- `logare.cy.ts` (`fixtures/conturi.json`): conectare pentru toate conturile de test, e-mailuri normalizate și e-mailuri respinse (alt domeniu, cont inexistent, SQL injection)

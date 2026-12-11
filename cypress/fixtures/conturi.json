@@ -1,0 +1,27 @@
+{
+  "valide": [
+    {"email": "elena.munteanu@student.usv.ro", "nume": "Elena Munteanu", "rol": "ADMIN"},
+    {"email": "radu.ciobanu@student.usv.ro", "nume": "Radu Ciobanu", "rol": "ADMIN"},
+    {"email": "ioana.popescu@student.usv.ro", "nume": "Ioana Popescu", "rol": "STUDENT"},
+    {"email": "andrei.rusu@student.usv.ro", "nume": "Andrei Rusu", "rol": "STUDENT"},
+    {"email": "maria.lungu@student.usv.ro", "nume": "Maria Lungu", "rol": "STUDENT"},
+    {"email": "vlad.grigore@student.usv.ro", "nume": "Vlad Grigore", "rol": "STUDENT"},
+    {"email": "bianca.tanase@student.usv.ro", "nume": "Bianca Tănase", "rol": "STUDENT"},
+    {"email": "cristian.moldovan@student.usv.ro", "nume": "Cristian Moldovan", "rol": "STUDENT"}
+  ],
+  "normalizate": [
+    {"descriere": "litere mari", "email": "Maria.Lungu@STUDENT.USV.RO", "userEmail": "maria.lungu@student.usv.ro"},
+    {"descriere": "spații în jur", "email": "  andrei.rusu@student.usv.ro  ", "userEmail": "andrei.rusu@student.usv.ro"}
+  ],
+  "respinse": [
+    {"descriere": "cont Gmail personal", "email": "ion.popescu@gmail.com", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "domeniul usv.ro (nu student.usv.ro)", "email": "profesor@usv.ro", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "domeniu care doar începe la fel", "email": "maria.lungu@student.usv.ro.evil.com", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "domeniu lipit de alt nume", "email": "maria.lungu@fakestudent.usv.ro", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "fără domeniu", "email": "maria.lungu", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "șir gol", "email": "", "status": 401, "mesaj": "Only @student.usv.ro"},
+    {"descriere": "cont instituțional inexistent", "email": "necunoscut@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"},
+    {"descriere": "încercare de SQL injection", "email": "x' OR '1'='1@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"},
+    {"descriere": "wildcard SQL", "email": "%@student.usv.ro", "status": 401, "mesaj": "Unknown demo account"}
+  ]
+}
