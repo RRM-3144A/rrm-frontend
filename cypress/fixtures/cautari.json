@@ -1,0 +1,9 @@
+[
+  {"page": "/sali", "query": "C305", "expected": ["Sala de proiect C305"]},
+  {"page": "/sali", "query": "videoproiector", "expected": ["Sala de proiect C305"]},
+  {"page": "/echipamente", "query": "osciloscop", "expected": ["Osciloscop Rigol"]},
+  {"page": "/echipamente", "query": "C110", "expected": ["Osciloscop Rigol", "Stație de lipit Weller"]},
+  {"page": "/echipamente", "query": "imprimant", "expected": ["Formlabs Form 3", "Prusa MK4"]},
+  {"page": "/echipamente", "query": "MICROSCOP", "expected": ["Microscop Zeiss Axio"]},
+  {"page": "/echipamente", "query": "resursa-inexistenta", "expected": []}
+]
