@@ -1,0 +1,12 @@
+[
+  {"resource": "Sala de proiect C305", "catalog": "/sali", "slots": 2, "team": "team",
+   "purpose": "Ședință de proiect – prezentarea arhitecturii", "maxTeams": 1},
+  {"resource": "Microscop Zeiss Axio", "catalog": "/echipamente", "slots": 1, "team": "none",
+   "purpose": "Analiza probelor pentru lucrarea de laborator", "maxTeams": 1},
+  {"resource": "Osciloscop Rigol", "catalog": "/echipamente", "slots": 3, "team": "team",
+   "purpose": "Măsurători semnal PWM pentru controlul motoarelor", "maxTeams": 2},
+  {"resource": "Prusa MK4", "catalog": "/echipamente", "slots": 4, "team": "team",
+   "purpose": "Printare carcasă pentru prototip", "maxTeams": 1},
+  {"resource": "Stație de lipit Weller", "catalog": "/echipamente", "slots": 1, "team": "none",
+   "purpose": "Lipire conectori pe placa de dezvoltare", "maxTeams": 2}
+]
