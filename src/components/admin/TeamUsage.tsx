@@ -5,8 +5,9 @@ import {useMemo, useState} from 'react';
 import controls from '@/components/controls.module.css';
 import {Icon} from '@/components/icons/Icon';
 import {PageHeader} from '@/components/PageHeader';
+import {errorMessage} from '@/lib/errors';
 import {useManagedResources} from '@/lib/resources';
-import {capacityHours, currentMonth, formatHours, useTeamUsage} from '@/lib/usage';
+import {capacityHours, currentMonth, downloadUsageCsv, formatHours, useTeamUsage} from '@/lib/usage';
 import type {UsageFilters} from '@/lib/usage';
 
 import styles from './TeamUsage.module.css';
@@ -17,6 +18,20 @@ export function TeamUsage() {
   const [draft, setDraft] = useState<UsageFilters>(() => ({...currentMonth(), resourceId: null}));
   const [applied, setApplied] = useState<UsageFilters>(draft);
   const rows = useTeamUsage(applied);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  async function exportCsv() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await downloadUsageCsv(applied);
+    } catch (caught) {
+      setExportError(errorMessage(caught));
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const invalidRange = draft.endDate < draft.startDate;
   const changed =
@@ -44,7 +59,24 @@ export function TeamUsage() {
       <PageHeader
         title="Utilizare pe echipe"
         subtitle="Rezervări aprobate sau finalizate pe intervalul ales. Informația e orientativă; sistemul nu impune limite."
+        aside={
+          <button
+            type="button"
+            className={controls.secondary}
+            onClick={() => void exportCsv()}
+            disabled={exporting || !rows}
+            title="Descarcă datele afișate, pentru Excel"
+          >
+            {exporting ? 'Se exportă…' : 'Exportă CSV'}
+          </button>
+        }
       />
+      {exportError && (
+        <p className={controls.error} role="alert">
+          <Icon name="alert" />
+          {exportError}
+        </p>
+      )}
 
       <form
         className={styles.filters}
