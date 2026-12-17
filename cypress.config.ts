@@ -5,5 +5,8 @@ export default defineConfig({
     baseUrl: 'http://localhost:3000',
     specPattern: 'cypress/e2e/**/*.cy.ts',
     supportFile: false,
+    // Next.js compiles pages on first visit in dev mode.
+    defaultCommandTimeout: 10000,
+    video: false,
   },
 });
