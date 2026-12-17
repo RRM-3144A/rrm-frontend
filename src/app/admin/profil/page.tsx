@@ -1,18 +1,10 @@
 import type {Metadata} from 'next';
 
-import {EmptyPanel} from '@/components/EmptyPanel';
-import {PageHeader} from '@/components/PageHeader';
+import {AdminProfile} from '@/components/admin/AdminProfile';
 
 export const metadata: Metadata = {title: 'Profil · RRM'};
 
+/** Figma "Admin / Profil administrator" (E1-71). */
 export default function ProfilAdminPage() {
-  return (
-    <>
-      <PageHeader
-        title="Profil"
-        subtitle="Contul de administrator și notificările primite."
-      />
-      <EmptyPanel>Conținutul acestei pagini urmează.</EmptyPanel>
-    </>
-  );
+  return <AdminProfile />;
 }
