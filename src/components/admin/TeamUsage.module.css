@@ -1,0 +1,142 @@
+/* Figma "Admin / Utilizare pe echipe": glass filter bar, four stat tiles, team table. */
+
+.filters,
+.stat,
+.table {
+  border: 1px solid var(--color-white);
+  border-radius: var(--radius-panel);
+  background: var(--glass-background);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(11px);
+}
+
+.filters {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 20px;
+}
+
+.statLabel {
+  font: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.statValue {
+  font-weight: 600;
+  font-size: 26px;
+  color: var(--color-petrol);
+}
+
+.accent {
+  color: var(--color-moss);
+}
+
+.table {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.filters input {
+  min-width: 0;
+  width: 100%;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.6fr) minmax(0, 0.5fr) minmax(0, 1.6fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  font: var(--text-body);
+  color: var(--color-ink);
+}
+
+.head {
+  padding-block: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  font: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.team {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(14, 58, 68, 0.08);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #17606f;
+}
+
+.percent {
+  min-width: 36px;
+  font: var(--text-secondary);
+  color: var(--color-ink-soft);
+}
+
+.resource {
+  font: var(--text-secondary);
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 20px;
+  font: var(--text-secondary);
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.6fr) minmax(0, 0.5fr) minmax(0, 1.2fr);
+  }
+
+  .row > :last-child {
+    display: none;
+  }
+}
