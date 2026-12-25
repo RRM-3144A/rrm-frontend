@@ -44,12 +44,17 @@ interface Cell {
   state: CellState;
   /** A team can still book it (free place, not in the past). */
   selectable: boolean;
+  /** Full future slot on an active resource where the user can join the waitlist. */
+  waitlistable: boolean;
 }
+
+type SelectionMode = 'free' | 'waitlist';
 
 interface Selection {
   day: number;
   first: number;
   last: number;
+  mode: SelectionMode;
 }
 
 function cellState(slot: AvailabilitySlot | undefined, capacity: number): CellState {
@@ -80,17 +85,23 @@ function gridRange(resource: Resource): [number, number] {
 
 interface ResourceCalendarProps {
   resource: Resource;
-  /** Called with the chosen interval (opens the reservation dialog). */
+  /** Called with the chosen free interval (opens the reservation dialog). */
   onContinue?: (start: Date, end: Date) => void;
+  /** Called with the chosen full interval (opens the waitlist dialog). */
+  onJoinWaitlist?: (start: Date, end: Date) => void;
   /** Text of the button that calls `onContinue`. */
   continueLabel?: string;
+  /** Text of the button that calls `onJoinWaitlist`. */
+  waitlistLabel?: string;
 }
 
 /** Weekly calendar with 30-minute slots (Figma "Utilizator / 05 · Calendar resursă"). */
 export function ResourceCalendar({
   resource: initialResource,
   onContinue,
+  onJoinWaitlist,
   continueLabel = 'Continuă',
+  waitlistLabel = 'Înscrie-mă pe lista de așteptare',
 }: ResourceCalendarProps) {
   // Opening hours, status and bookings can change while the page is open.
   const resource = useResource(initialResource);
@@ -101,6 +112,7 @@ export function ResourceCalendar({
   const days = useMemo(() => [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(weekStart, i)), [weekStart]);
   const [gridStart, gridEnd] = gridRange(resource);
   const rowCount = (gridEnd - gridStart) / slotMinutes;
+  const hasWaitlist = Boolean(onJoinWaitlist);
 
   const slots = useAvailability(resource.id, days[0], days[6]);
 
@@ -114,17 +126,26 @@ export function ResourceCalendar({
         const state = cellState(slot, resource.maxConcurrentTeams);
         const selectable =
           slot !== undefined && slot.status === 'FREE' && slot.freePlaces > 0 && start > now;
-        return {start, end, state, selectable};
+        const waitlistable =
+          hasWaitlist &&
+          resource.status === 'ACTIVE' &&
+          slot !== undefined &&
+          slot.status !== 'MAINTENANCE' &&
+          slot.freePlaces === 0 &&
+          start > now;
+        return {start, end, state, selectable, waitlistable};
       }),
     );
-  }, [slots, resource.maxConcurrentTeams, days, rowCount, gridStart, now]);
+  }, [slots, resource.maxConcurrentTeams, resource.status, hasWaitlist, days, rowCount, gridStart, now]);
 
-  // A selection that is no longer free (e.g. right after sending the request) is dropped.
+  // A selection that is no longer valid (e.g. booked or freed meanwhile) is dropped.
   const selection =
     pickedSelection &&
     cells[pickedSelection.day]
       .slice(pickedSelection.first, pickedSelection.last + 1)
-      .every((cell) => cell.selectable)
+      .every((cell) =>
+        pickedSelection.mode === 'free' ? cell.selectable : cell.waitlistable,
+      )
       ? pickedSelection
       : null;
 
@@ -135,21 +156,34 @@ export function ResourceCalendar({
     setSelection(null);
   }
 
-  /** Click starts a selection; a later click on the same day extends it if every slot is free. */
+  /** Click starts a selection; a later click on the same day extends it if all slots share the mode. */
   function clickCell(day: number, row: number) {
-    if (!cells[day][row].selectable) {
+    const cell = cells[day][row];
+    const mode: SelectionMode | null = cell.selectable
+      ? 'free'
+      : cell.waitlistable
+        ? 'waitlist'
+        : null;
+    if (!mode) {
       return;
     }
-    if (selection && selection.day === day && (row > selection.last || row < selection.first)) {
+    if (
+      selection &&
+      selection.mode === mode &&
+      selection.day === day &&
+      (row > selection.last || row < selection.first)
+    ) {
       const first = Math.min(selection.first, row);
       const last = Math.max(selection.last, row);
-      const allFree = cells[day].slice(first, last + 1).every((cell) => cell.selectable);
-      if (allFree && last - first + 1 <= maxSlots) {
-        setSelection({day, first, last});
+      const allMatch = cells[day]
+        .slice(first, last + 1)
+        .every((item) => (mode === 'free' ? item.selectable : item.waitlistable));
+      if (allMatch && last - first + 1 <= maxSlots) {
+        setSelection({day, first, last, mode});
         return;
       }
     }
-    setSelection({day, first: row, last: row});
+    setSelection({day, first: row, last: row, mode});
   }
 
   const isSelected = (day: number, row: number) =>
@@ -157,6 +191,7 @@ export function ResourceCalendar({
 
   const selectedStart = selection && cells[selection.day][selection.first].start;
   const selectedEnd = selection && cells[selection.day][selection.last].end;
+  const isWaitlistSelection = selection?.mode === 'waitlist';
 
   return (
     <section className={styles.calendar} aria-label={`Calendar ${resource.name}`}>
@@ -215,13 +250,26 @@ export function ResourceCalendar({
         {cells.map((column, dayIndex) =>
           column.map((cell, row) => {
             const selected = isSelected(dayIndex, row);
+            const clickable = cell.selectable || cell.waitlistable;
             const classes = [
               styles.slot,
               styles[cell.state],
-              selected ? styles.selected : '',
-              selected && row === selection?.first ? styles.selectedFirst : '',
-              selected && row === selection?.last ? styles.selectedLast : '',
+              selected && !isWaitlistSelection ? styles.selected : '',
+              selected && !isWaitlistSelection && row === selection?.first
+                ? styles.selectedFirst
+                : '',
+              selected && !isWaitlistSelection && row === selection?.last
+                ? styles.selectedLast
+                : '',
+              selected && isWaitlistSelection ? styles.selectedWaitlist : '',
+              selected && isWaitlistSelection && row === selection?.first
+                ? styles.selectedWaitlistFirst
+                : '',
+              selected && isWaitlistSelection && row === selection?.last
+                ? styles.selectedWaitlistLast
+                : '',
               cell.selectable ? styles.selectable : '',
+              cell.waitlistable ? styles.waitlistable : '',
             ].join(' ');
             return (
               <button
@@ -229,9 +277,9 @@ export function ResourceCalendar({
                 type="button"
                 className={classes}
                 style={{gridColumn: dayIndex + 2, gridRow: row + 2}}
-                disabled={!cell.selectable}
+                disabled={!clickable}
                 aria-pressed={selected}
-                aria-label={`${dayNames[dayIndex]} ${shortDate(cell.start)}, ${formatTime(cell.start)} – ${formatTime(cell.end)}, ${stateLabels[cell.state]}`}
+                aria-label={`${dayNames[dayIndex]} ${shortDate(cell.start)}, ${formatTime(cell.start)} – ${formatTime(cell.end)}, ${stateLabels[cell.state]}${cell.waitlistable ? ' (listă de așteptare)' : ''}`}
                 onClick={() => clickCell(dayIndex, row)}
               >
                 {selected && row === selection?.first ? formatTime(cell.start) : ''}
@@ -244,8 +292,12 @@ export function ResourceCalendar({
       <div className={styles.selection}>
         <p className={styles.selectionText}>
           {selectedStart && selectedEnd
-            ? `${formatDayMonthYear(selectedStart)}, ${formatTime(selectedStart)} – ${formatTime(selectedEnd)}`
-            : 'Alege un interval liber: apasă pe primul slot, apoi pe ultimul.'}
+            ? isWaitlistSelection
+              ? `${formatDayMonthYear(selectedStart)}, ${formatTime(selectedStart)} – ${formatTime(selectedEnd)} (slot ocupat)`
+              : `${formatDayMonthYear(selectedStart)}, ${formatTime(selectedStart)} – ${formatTime(selectedEnd)}`
+            : hasWaitlist
+              ? 'Alege un interval liber pentru rezervare sau un slot ocupat pentru lista de așteptare.'
+              : 'Alege un interval liber: apasă pe primul slot, apoi pe ultimul.'}
         </p>
         <button
           type="button"
@@ -258,10 +310,23 @@ export function ResourceCalendar({
         <button
           type="button"
           className={styles.primary}
-          disabled={!selectedStart || !selectedEnd || !onContinue}
-          onClick={() => selectedStart && selectedEnd && onContinue?.(selectedStart, selectedEnd)}
+          disabled={
+            !selectedStart ||
+            !selectedEnd ||
+            (isWaitlistSelection ? !onJoinWaitlist : !onContinue)
+          }
+          onClick={() => {
+            if (!selectedStart || !selectedEnd || !selection) {
+              return;
+            }
+            if (selection.mode === 'waitlist') {
+              onJoinWaitlist?.(selectedStart, selectedEnd);
+            } else {
+              onContinue?.(selectedStart, selectedEnd);
+            }
+          }}
         >
-          {continueLabel}
+          {isWaitlistSelection ? waitlistLabel : continueLabel}
         </button>
       </div>
     </section>

@@ -84,6 +84,14 @@ const translations: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/^(Not authenticated|Invalid or expired session)/, 'Sesiunea a expirat. Conectează-te din nou.'],
   [/can only cancel|only the owner/i, 'Poți anula doar rezervările tale.'],
   [/Cannot cancel|cannot be cancelled/i, 'Rezervarea nu mai poate fi anulată.'],
+    [/Slot is currently available and can be reserved directly/,
+    'Intervalul are încă locuri libere și poate fi rezervat direct.'],
+  [/You are already on the waitlist for this slot/,
+    'Ești deja înscris pe lista de așteptare pentru acest interval.'],
+  [/^Waitlist entry not found/, 'Înscrierea pe lista de așteptare nu mai există.'],
+  [/You can only remove your own waitlist entries/,
+    'Poți anula doar propriile înscrieri de pe lista de așteptare.'],
+
 ];
 
 function translate(detail: string): string {
