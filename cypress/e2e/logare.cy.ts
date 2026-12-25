@@ -237,4 +237,24 @@ describe('E2E – Conectare cu o listă de e-mailuri', () => {
       });
     });
   });
+
+    it.only('E1-78: Deconectare cât timp GET /auth/me e în curs nu restaurează sesiunea', () => {
+    const email = conturi.valide[0].email;
+    demoLogin(email).then(({body}) => {
+      cy.intercept('GET', '**/auth/me', (req) => {
+        req.reply({
+          delay: 1500,
+          statusCode: 200,
+          body: body.user,
+        });
+      }).as('meSlow');
+
+      openAppAs(email);
+      cy.contains('Deconectare').should('be.visible').click();
+      cy.location('pathname').should('eq', '/conectare');
+      cy.wait('@meSlow');
+      cy.location('pathname').should('eq', '/conectare');
+      cy.window().its('localStorage').invoke('getItem', 'rrm.session').should('be.null');
+    });
+  });
 });
