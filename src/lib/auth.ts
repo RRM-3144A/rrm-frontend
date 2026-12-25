@@ -87,6 +87,10 @@ export async function fetchCurrentUser(): Promise<SessionUser | null> {
     return null;
   }
   const raw = await apiClient.get<BackendUser>('/auth/me');
+  // Do not restore or overwrite the session if the user signed out or switched accounts meanwhile.
+  if (readSession()?.token !== session.token) {
+    return null;
+  }
   const user = mapBackendUser(raw);
   saveSession({token: session.token, user});
   return user;
