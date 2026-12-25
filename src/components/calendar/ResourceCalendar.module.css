@@ -159,32 +159,6 @@
   border-bottom-right-radius: 6px;
 }
 
-.waitlistable {
-  cursor: pointer;
-}
-
-.waitlistable:hover {
-  filter: brightness(1.18);
-}
-
-.selectedWaitlist,
-.selectedWaitlist:hover {
-  background: var(--color-amber);
-  box-shadow: inset 2px 0 0 #5e3d07, inset -2px 0 0 #5e3d07;
-  filter: none;
-}
-
-.selectedWaitlistFirst {
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
-}
-
-.selectedWaitlistLast {
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
-}
-
-
 /* "Selecție" */
 .selection {
   display: flex;
@@ -229,4 +203,53 @@
 .secondary:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.past {
+  background: rgba(15, 23, 42, 0.06);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(15, 23, 42, 0.045) 6px,
+    rgba(15, 23, 42, 0.045) 12px
+  );
+  color: rgba(15, 23, 42, 0.35);
+  cursor: not-allowed;
+}
+
+.slot.blockFirst {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.slot.blockLast {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.slot.selectedWaitlist,
+.slot.busy.selectedWaitlist,
+.slot.partial.selectedWaitlist {
+  background: var(--color-primary, #1f6f78);
+  color: #ffffff;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 2.5px solid #0d3b42;
+  border-right: 2.5px solid #0d3b42;
+  box-shadow: none;
+  position: relative;
+  z-index: 1;
+}
+
+.slot.selectedWaitlistFirst {
+  border-top: 2.5px solid #0d3b42;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.slot.selectedWaitlistLast {
+  border-bottom: 2.5px solid #0d3b42;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
 }

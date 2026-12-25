@@ -42,6 +42,8 @@ interface Cell {
   start: Date;
   end: Date;
   state: CellState;
+  /** True for slots that have already started or passed. */
+  isPast: boolean;
   /** A team can still book it (free place, not in the past). */
   selectable: boolean;
   /** Full future slot on an active resource where the user can join the waitlist. */
@@ -124,16 +126,17 @@ export function ResourceCalendar({
         const end = atMinutes(day, gridStart + (row + 1) * slotMinutes);
         const slot = byStart.get(start.getTime());
         const state = cellState(slot, resource.maxConcurrentTeams);
+        const isPast = start <= now;
         const selectable =
-          slot !== undefined && slot.status === 'FREE' && slot.freePlaces > 0 && start > now;
+          slot !== undefined && slot.status === 'FREE' && slot.freePlaces > 0 && !isPast;
         const waitlistable =
           hasWaitlist &&
           resource.status === 'ACTIVE' &&
           slot !== undefined &&
           slot.status !== 'MAINTENANCE' &&
           slot.freePlaces === 0 &&
-          start > now;
-        return {start, end, state, selectable, waitlistable};
+          !isPast;
+        return {start, end, state, isPast, selectable, waitlistable};
       }),
     );
   }, [slots, resource.maxConcurrentTeams, resource.status, hasWaitlist, days, rowCount, gridStart, now]);
@@ -251,9 +254,22 @@ export function ResourceCalendar({
           column.map((cell, row) => {
             const selected = isSelected(dayIndex, row);
             const clickable = cell.selectable || cell.waitlistable;
+            const isFilledBlock =
+              cell.state === 'busy' || cell.state === 'partial' || cell.state === 'maintenance';
+            const prevSelected = row > 0 && isSelected(dayIndex, row - 1);
+            const nextSelected = row < column.length - 1 && isSelected(dayIndex, row + 1);
+            const prevSameGroup =
+              row > 0 && column[row - 1].state === cell.state && prevSelected === selected;
+            const nextSameGroup =
+              row < column.length - 1 &&
+              column[row + 1].state === cell.state &&
+              nextSelected === selected;
+
             const classes = [
               styles.slot,
               styles[cell.state],
+              isFilledBlock && !prevSameGroup ? styles.blockFirst : '',
+              isFilledBlock && !nextSameGroup ? styles.blockLast : '',
               selected && !isWaitlistSelection ? styles.selected : '',
               selected && !isWaitlistSelection && row === selection?.first
                 ? styles.selectedFirst
@@ -268,6 +284,7 @@ export function ResourceCalendar({
               selected && isWaitlistSelection && row === selection?.last
                 ? styles.selectedWaitlistLast
                 : '',
+              cell.isPast ? styles.past : '',
               cell.selectable ? styles.selectable : '',
               cell.waitlistable ? styles.waitlistable : '',
             ].join(' ');
@@ -279,7 +296,7 @@ export function ResourceCalendar({
                 style={{gridColumn: dayIndex + 2, gridRow: row + 2}}
                 disabled={!clickable}
                 aria-pressed={selected}
-                aria-label={`${dayNames[dayIndex]} ${shortDate(cell.start)}, ${formatTime(cell.start)} – ${formatTime(cell.end)}, ${stateLabels[cell.state]}${cell.waitlistable ? ' (listă de așteptare)' : ''}`}
+                aria-label={`${dayNames[dayIndex]} ${shortDate(cell.start)}, ${formatTime(cell.start)} – ${formatTime(cell.end)}, ${stateLabels[cell.state]}${cell.isPast ? ' (trecut)' : cell.waitlistable ? ' (listă de așteptare)' : ''}`}
                 onClick={() => clickCell(dayIndex, row)}
               >
                 {selected && row === selection?.first ? formatTime(cell.start) : ''}
