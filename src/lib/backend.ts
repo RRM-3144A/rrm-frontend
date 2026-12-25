@@ -8,6 +8,7 @@ import type {
   AvailabilitySlot,
   CategoryDetails,
   MaintenanceWindow,
+  NotificationPreferences,
   Reservation,
   Resource,
   ScheduleInterval,
@@ -16,6 +17,14 @@ import type {
   UserSummary,
   WaitlistEntry,
 } from '@/lib/types';
+
+export const defaultNotificationPreferences: NotificationPreferences = {
+  notifyDecision: true,
+  notifyTraining: true,
+  notifyWaitlist: true,
+  notifyReminder: true,
+  notifyMaintenance: true,
+};
 
 export interface RawWaitlistEntry {
   id: number;
@@ -39,6 +48,12 @@ export interface RawUser {
   last_name: string;
   role: 'STUDENT' | 'ADMIN';
   team?: RawTeam | null;
+  created_at?: string | null;
+  notify_decision?: boolean;
+  notify_training?: boolean;
+  notify_waitlist?: boolean;
+  notify_reminder?: boolean;
+  notify_maintenance?: boolean;
 }
 
 export interface RawSchedule {
@@ -129,6 +144,16 @@ export function mapTeam(raw: RawTeam | null | undefined): Team | null {
   return raw ? {id: raw.id, name: raw.name} : null;
 }
 
+export function mapNotificationPreferences(raw: RawUser): NotificationPreferences {
+  return {
+    notifyDecision: raw.notify_decision ?? defaultNotificationPreferences.notifyDecision,
+    notifyTraining: raw.notify_training ?? defaultNotificationPreferences.notifyTraining,
+    notifyWaitlist: raw.notify_waitlist ?? defaultNotificationPreferences.notifyWaitlist,
+    notifyReminder: raw.notify_reminder ?? defaultNotificationPreferences.notifyReminder,
+    notifyMaintenance: raw.notify_maintenance ?? defaultNotificationPreferences.notifyMaintenance,
+  };
+}
+
 export function mapUser(raw: RawUser): UserSummary {
   return {
     id: raw.id,
@@ -137,6 +162,8 @@ export function mapUser(raw: RawUser): UserSummary {
     lastName: raw.last_name,
     role: raw.role,
     team: mapTeam(raw.team),
+    createdAt: raw.created_at ?? null,
+    notificationPreferences: mapNotificationPreferences(raw),
   };
 }
 
@@ -282,7 +309,7 @@ export async function fetchAvailability(
   return raw.map(mapSlot);
 }
 
-/** GET /auth/me with the user's team. */
+/** GET /auth/me with the user's team and notification preferences. */
 export async function fetchMe(): Promise<UserSummary> {
   return mapUser(await apiClient.get<RawUser>('/auth/me'));
 }
