@@ -145,3 +145,22 @@ export interface CategoryDetails extends Category {
   description: string | null;
   resourceCount: number;
 }
+
+/** Backend WaitlistEntryOut; times as ISO strings. */
+export interface WaitlistEntry {
+  id: number;
+  userId: number;
+  resourceId: number;
+  startAt: string;
+  endAt: string;
+  notifiedAt: string | null;
+  createdAt: string;
+}
+
+/** Body of POST /waitlist. */
+export interface WaitlistCreate {
+  resourceId: number;
+  startAt: string;
+  endAt: string;
+}
+

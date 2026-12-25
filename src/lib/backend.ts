@@ -14,7 +14,18 @@ import type {
   SlotStatus,
   Team,
   UserSummary,
+  WaitlistEntry,
 } from '@/lib/types';
+
+export interface RawWaitlistEntry {
+  id: number;
+  user_id: number;
+  resource_id: number;
+  start_at: string;
+  end_at: string;
+  notified_at: string | null;
+  created_at: string | null;
+}
 
 export interface RawTeam {
   id: number;
@@ -222,6 +233,19 @@ export function mapCategory(raw: RawCategory): CategoryDetails {
     resourceCount: raw.resource_count,
   };
 }
+
+export function mapWaitlistEntry(raw: RawWaitlistEntry): WaitlistEntry {
+  return {
+    id: raw.id,
+    userId: raw.user_id,
+    resourceId: raw.resource_id,
+    startAt: raw.start_at,
+    endAt: raw.end_at,
+    notifiedAt: raw.notified_at,
+    createdAt: raw.created_at ?? raw.start_at,
+  };
+}
+
 
 // ---------------------------------------------------------------------------
 // Shared reads

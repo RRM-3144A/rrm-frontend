@@ -159,6 +159,32 @@
   border-bottom-right-radius: 6px;
 }
 
+.waitlistable {
+  cursor: pointer;
+}
+
+.waitlistable:hover {
+  filter: brightness(1.18);
+}
+
+.selectedWaitlist,
+.selectedWaitlist:hover {
+  background: var(--color-amber);
+  box-shadow: inset 2px 0 0 #5e3d07, inset -2px 0 0 #5e3d07;
+  filter: none;
+}
+
+.selectedWaitlistFirst {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.selectedWaitlistLast {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+
 /* "Selecție" */
 .selection {
   display: flex;
