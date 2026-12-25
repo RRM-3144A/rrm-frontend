@@ -63,6 +63,15 @@ export interface SessionUser {
   role: Role;
 }
 
+/** E-mail notification preferences stored on the user account (backend UserOut). */
+export interface NotificationPreferences {
+  notifyDecision: boolean;
+  notifyTraining: boolean;
+  notifyWaitlist: boolean;
+  notifyReminder: boolean;
+  notifyMaintenance: boolean;
+}
+
 /** Backend SlotStatus (GET /resources/{id}/availability). */
 export type SlotStatus = 'FREE' | 'PENDING' | 'APPROVED' | 'MAINTENANCE';
 
@@ -88,9 +97,11 @@ export interface Team {
   name: string;
 }
 
-/** A user as returned in reservation lists (backend UserOut with its team). */
+/** A user as returned in reservation lists and /auth/me (backend UserOut). */
 export interface UserSummary extends SessionUser {
   team: Team | null;
+  createdAt?: string | null;
+  notificationPreferences?: NotificationPreferences;
 }
 
 /** Backend ReservationOut; times as ISO strings. */
@@ -163,4 +174,3 @@ export interface WaitlistCreate {
   startAt: string;
   endAt: string;
 }
-
