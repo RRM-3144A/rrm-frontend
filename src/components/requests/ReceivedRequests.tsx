@@ -34,7 +34,7 @@ const filters: {key: Filter; label: string}[] = [
 
 /** Which group a request belongs to, for the filters and the row's buttons. */
 function kindOf(request: PendingReservation): Exclude<Filter, 'all'> {
-  if (request.status === 'APPROVED') {
+  if (request.needsReview || request.status === 'APPROVED') {
     return 'review';
   }
   return request.status === 'AWAITING_TRAINING' ? 'training' : 'pending';
@@ -50,7 +50,7 @@ function applicant(request: PendingReservation): string {
   return `${request.user.firstName} ${request.user.lastName}`;
 }
 
-type DialogKind = 'details' | 'reject' | 'training' | 'trained' | 'reschedule';
+type DialogKind = 'details' | 'reject' | 'training' | 'trained' | 'reschedule' | 'cancel';
 
 /** Figma "Admin / Cereri primite" with its popups. */
 export function ReceivedRequests() {
@@ -60,6 +60,11 @@ export function ReceivedRequests() {
   const [open, setOpen] = useState<{kind: DialogKind; id: number} | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const reviewCount = useMemo(
+    () => (requests ?? []).filter((r) => kindOf(r) === 'review').length,
+    [requests],
+  );
 
   const visible = useMemo(() => {
     const text = query.trim().toLocaleLowerCase('ro');
@@ -74,6 +79,13 @@ export function ReceivedRequests() {
 
   const current = requests?.find((r) => r.id === open?.id) ?? null;
   const count = requests?.length ?? 0;
+
+  const emptyMessage =
+    filter === 'review' && query.trim() === ''
+      ? 'Nu există rezervări afectate de mentenanță care necesită reanalizare.'
+      : count === 0
+        ? 'Nu ai cereri noi. Cererile pentru resursele tale apar aici.'
+        : 'Nicio cerere nu corespunde căutării.';
 
   /** Runs a decision and shows the result above the list ("Cerere aprobată"). */
   async function run(action: () => Promise<unknown>, message: string): Promise<boolean> {
@@ -113,7 +125,7 @@ export function ReceivedRequests() {
         Detalii
       </button>
     );
-    const reschedule = inDialog && (
+    const reschedule = (inDialog || kind === 'review') && (
       <button
         type="button"
         className={controls.secondary}
@@ -130,7 +142,14 @@ export function ReceivedRequests() {
         <>
           {details}
           {reschedule}
-          <button type="button" className={controls.danger} onClick={() => void cancel(request)}>
+          <button
+            type="button"
+            className={controls.danger}
+            onClick={() => {
+              setError(null);
+              setOpen({kind: 'cancel', id: request.id});
+            }}
+          >
             Anulează
           </button>
         </>
@@ -198,20 +217,32 @@ export function ReceivedRequests() {
           />
         </label>
         <div className={list.filters} role="group" aria-label="Tip cerere">
-          {filters.map(({key, label}) => (
-            <button
-              key={key}
-              type="button"
-              className={filter === key ? `${list.filter} ${list.filterActive}` : list.filter}
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-            >
-              {label}
-            </button>
-          ))}
+          {filters.map(({key, label}) => {
+            const chipLabel =
+              key === 'review' && reviewCount > 0 ? `${label} (${reviewCount})` : label;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={filter === key ? `${list.filter} ${list.filterActive}` : list.filter}
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+              >
+                {chipLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
 
+      {reviewCount > 0 && filter !== 'review' && (
+        <p className={controls.warning} role="status">
+          <Icon name="alert" />
+          {reviewCount === 1
+            ? 'O rezervare aprobată se suprapune cu o perioadă de mentenanță. Folosește filtrul „Reanalizare” pentru a o reprograma sau anula.'
+            : `${reviewCount} rezervări aprobate se suprapun cu perioade de mentenanță. Folosește filtrul „Reanalizare” pentru a le reprograma sau anula.`}
+        </p>
+      )}
       {feedback && (
         <p className={list.feedback} role="status">
           <Icon name="check" />
@@ -226,11 +257,7 @@ export function ReceivedRequests() {
       )}
 
       {requests === undefined ? null : visible.length === 0 ? (
-        <p className={`${list.list} ${list.empty}`}>
-          {count === 0
-            ? 'Nu ai cereri noi. Cererile pentru resursele tale apar aici.'
-            : 'Nicio cerere nu corespunde căutării.'}
-        </p>
+        <p className={`${list.list} ${list.empty}`}>{emptyMessage}</p>
       ) : (
         <ul className={list.list}>
           {visible.map((request) => (
@@ -275,9 +302,25 @@ export function ReceivedRequests() {
           onReschedule={(start, end) =>
             run(
               () => rescheduleRequest(current.id, start, end),
-              `Rezervarea lui ${applicant(current)} pentru ${current.resource.name} a fost reprogramată pentru ${formatLongDate(start).toLocaleLowerCase('ro')}, ${formatInterval(start.toISOString(), end.toISOString())}.`,
+              `Rezervarea lui ${applicant(current)} pentru ${current.resource.name} a fost reprogramată pentru ${formatLongDate(start).toLocaleLowerCase('ro')}, ${formatInterval(start.toISOString(), end.toISOString())}. Solicitantul primește un e-mail.`,
             )
           }
+          error={error}
+        />
+      )}
+      {current && open?.kind === 'cancel' && (
+        <ConfirmDialog
+          title="Anulează rezervarea"
+          icon="alert"
+          tone="danger"
+          description={`Confirmi anularea rezervării lui ${applicant(current)} pentru ${current.resource.name} (${formatLongDate(new Date(current.startAt)).toLocaleLowerCase('ro')}, ${formatInterval(current.startAt, current.endAt)})? Solicitantul primește un e-mail.`}
+          confirmLabel="Anulează rezervarea"
+          confirmClassName={controls.dangerSolid}
+          onClose={() => {
+            setError(null);
+            setOpen(null);
+          }}
+          onConfirm={() => cancel(current)}
           error={error}
         />
       )}
@@ -300,7 +343,10 @@ export function ReceivedRequests() {
           icon="info"
           description={`${applicant(current)} primește un e-mail că trebuie să facă instruirea pentru ${current.resource.name}. După instruire, marchezi „Instruire finalizată” și cererea revine la aprobare.`}
           confirmLabel="Cere instruire"
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            setError(null);
+            setOpen(null);
+          }}
           onConfirm={() =>
             run(
               () => requireTraining(current.id),
@@ -436,14 +482,9 @@ function RescheduleDialog({request, onClose, onBack, onReschedule, error}: Resch
       description={`${applicant(request)} · ${request.resource.name}. Interval actual: ${formatLongDate(new Date(request.startAt)).toLocaleLowerCase('ro')}, ${formatInterval(request.startAt, request.endAt)}. Alege noul interval liber din calendar.`}
       onClose={onClose}
       footer={
-        <>
-          <button type="button" className={controls.secondary} onClick={onBack} disabled={busy}>
-            Înapoi la detalii
-          </button>
-          <button type="button" className={controls.secondary} onClick={onClose} disabled={busy}>
-            Renunță
-          </button>
-        </>
+        <button type="button" className={controls.secondary} onClick={onBack} disabled={busy}>
+          Înapoi la detalii
+        </button>
       }
     >
       {error && (
@@ -539,20 +580,33 @@ function RejectDialog({request, onClose, onReject, error}: RejectDialogProps) {
 
 interface ConfirmDialogProps {
   title: string;
-  icon: 'info' | 'check';
+  icon: 'info' | 'check' | 'alert';
+  tone?: 'danger' | 'success';
   description: string;
   confirmLabel: string;
+  confirmClassName?: string;
   onClose: () => void;
   onConfirm: () => Promise<unknown>;
   error: string | null;
 }
 
-function ConfirmDialog({title, icon, description, confirmLabel, onClose, onConfirm, error}: ConfirmDialogProps) {
+function ConfirmDialog({
+  title,
+  icon,
+  tone,
+  description,
+  confirmLabel,
+  confirmClassName,
+  onClose,
+  onConfirm,
+  error,
+}: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
   return (
     <Dialog
       title={title}
       icon={icon}
+      tone={tone}
       description={description}
       onClose={onClose}
       footer={
@@ -562,7 +616,7 @@ function ConfirmDialog({title, icon, description, confirmLabel, onClose, onConfi
           </button>
           <button
             type="button"
-            className={controls.primary}
+            className={confirmClassName ?? controls.primary}
             disabled={busy}
             onClick={async () => {
               setBusy(true);
