@@ -7,7 +7,7 @@ import {useMemo} from 'react';
 
 import {apiClient} from '@/lib/api';
 import {mapAdmin, mapCategory, mapResource} from '@/lib/backend';
-import type {RawCategory, RawResource, RawUser} from '@/lib/backend';
+import type {RawCategory, RawReservation, RawResource, RawUser} from '@/lib/backend';
 import {slotMinutes} from '@/lib/dates';
 import {ApiError} from '@/lib/errors';
 import {useAllResourcesQuery} from '@/lib/resources';
@@ -62,12 +62,22 @@ export function useAdmins(): AdminSummary[] {
 }
 
 /**
- * Upcoming pending or approved reservations of a resource (shown before deactivating).
- * The API has no endpoint for this count, so the dialog does not show it.
+ * Upcoming active reservations (PENDING, AWAITING_TRAINING, APPROVED) of a resource
+ * from GET /resources/{id}/reservations?upcoming=true (admin only); `undefined` while loading.
+ */
+export function useUpcomingReservations(resourceId: number): RawReservation[] | undefined {
+  return useQuery(`resources:${resourceId}:upcoming-reservations`, () =>
+    apiClient.get<RawReservation[]>(`/resources/${resourceId}/reservations`, {
+      query: {upcoming: 'true'},
+    }),
+  );
+}
+
+/**
+ * Number of upcoming active reservations of a resource (shown before deactivating).
  */
 export function useUpcomingReservationCount(resourceId: number): number {
-  void resourceId;
-  return 0;
+  return useUpcomingReservations(resourceId)?.length ?? 0;
 }
 
 /** Same checks as the backend's ResourceFields / ResourceCreate, with Romanian messages. */
