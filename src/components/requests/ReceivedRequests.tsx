@@ -3,6 +3,7 @@
 import {useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
 
+import {ResourceCalendar} from '@/components/calendar/ResourceCalendar';
 import controls from '@/components/controls.module.css';
 import {Dialog} from '@/components/Dialog';
 import {Icon} from '@/components/icons/Icon';
@@ -17,6 +18,7 @@ import {
   completeTraining,
   rejectRequest,
   requireTraining,
+  rescheduleRequest,
   useReceivedRequests,
 } from '@/lib/requests';
 import type {PendingReservation} from '@/lib/types';
@@ -48,7 +50,7 @@ function applicant(request: PendingReservation): string {
   return `${request.user.firstName} ${request.user.lastName}`;
 }
 
-type DialogKind = 'details' | 'reject' | 'training' | 'trained';
+type DialogKind = 'details' | 'reject' | 'training' | 'trained' | 'reschedule';
 
 /** Figma "Admin / Cereri primite" with its popups. */
 export function ReceivedRequests() {
@@ -111,10 +113,23 @@ export function ReceivedRequests() {
         Detalii
       </button>
     );
+    const reschedule = inDialog && (
+      <button
+        type="button"
+        className={controls.secondary}
+        onClick={() => {
+          setError(null);
+          setOpen({kind: 'reschedule', id: request.id});
+        }}
+      >
+        Reprogramează
+      </button>
+    );
     if (kind === 'review') {
       return (
         <>
           {details}
+          {reschedule}
           <button type="button" className={controls.danger} onClick={() => void cancel(request)}>
             Anulează
           </button>
@@ -125,6 +140,7 @@ export function ReceivedRequests() {
       return (
         <>
           {details}
+          {reschedule}
           <button
             type="button"
             className={controls.primary}
@@ -138,6 +154,7 @@ export function ReceivedRequests() {
     return (
       <>
         {details}
+        {reschedule}
         {canAskForTraining(request) && (
           <button
             type="button"
@@ -229,7 +246,10 @@ export function ReceivedRequests() {
           title="Detalii cerere"
           icon="list"
           description={`${current.resource.name} · ${formatLocation(current.resource)}`}
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            setError(null);
+            setOpen(null);
+          }}
           footer={actions(current, true)}
         >
           <RequestDetails request={current} />
@@ -240,6 +260,26 @@ export function ReceivedRequests() {
             </p>
           )}
         </Dialog>
+      )}
+      {current && open?.kind === 'reschedule' && (
+        <RescheduleDialog
+          request={current}
+          onClose={() => {
+            setError(null);
+            setOpen(null);
+          }}
+          onBack={() => {
+            setError(null);
+            setOpen({kind: 'details', id: current.id});
+          }}
+          onReschedule={(start, end) =>
+            run(
+              () => rescheduleRequest(current.id, start, end),
+              `Rezervarea lui ${applicant(current)} pentru ${current.resource.name} a fost reprogramată pentru ${formatLongDate(start).toLocaleLowerCase('ro')}, ${formatInterval(start.toISOString(), end.toISOString())}.`,
+            )
+          }
+          error={error}
+        />
       )}
       {current && open?.kind === 'reject' && (
         <RejectDialog
@@ -373,6 +413,60 @@ function RequestDetails({request}: {request: PendingReservation}) {
         </p>
       )}
     </>
+  );
+}
+
+interface RescheduleDialogProps {
+  request: PendingReservation;
+  onClose: () => void;
+  onBack: () => void;
+  onReschedule: (start: Date, end: Date) => Promise<boolean>;
+  error: string | null;
+}
+
+/** E1-68: opens the resource calendar so the admin can move the reservation to a new free slot. */
+function RescheduleDialog({request, onClose, onBack, onReschedule, error}: RescheduleDialogProps) {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Dialog
+      title="Reprogramează cererea"
+      icon="list"
+      extraWide
+      description={`${applicant(request)} · ${request.resource.name}. Interval actual: ${formatLongDate(new Date(request.startAt)).toLocaleLowerCase('ro')}, ${formatInterval(request.startAt, request.endAt)}. Alege noul interval liber din calendar.`}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className={controls.secondary} onClick={onBack} disabled={busy}>
+            Înapoi la detalii
+          </button>
+          <button type="button" className={controls.secondary} onClick={onClose} disabled={busy}>
+            Renunță
+          </button>
+        </>
+      }
+    >
+      {error && (
+        <p className={controls.error} role="alert">
+          <Icon name="alert" />
+          {error}
+        </p>
+      )}
+      <ResourceCalendar
+        resource={request.resource}
+        continueLabel={busy ? 'Se reprogramează…' : 'Confirmă reprogramarea'}
+        onContinue={async (start, end) => {
+          if (busy) {
+            return;
+          }
+          setBusy(true);
+          const ok = await onReschedule(start, end);
+          if (!ok) {
+            setBusy(false);
+          }
+        }}
+      />
+    </Dialog>
   );
 }
 
