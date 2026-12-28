@@ -5,13 +5,13 @@
 
 import {useMemo} from 'react';
 
+import {useUpcomingReservations} from '@/lib/administration';
 import {apiClient} from '@/lib/api';
 import {mapMaintenance} from '@/lib/backend';
 import type {RawMaintenance, RawReservation} from '@/lib/backend';
-import {useAvailability} from '@/lib/availability';
-import {addDays} from '@/lib/dates';
 import {mutate, useQuery} from '@/lib/store';
 import type {MaintenanceWindow} from '@/lib/types';
+
 
 export interface MaintenanceCreate {
   startAt: string;
@@ -37,43 +37,33 @@ export function useMaintenanceWindows(resourceId: number): MaintenanceWindow[] |
   }, [windows]);
 }
 
-const far = new Date(0);
-
 /**
- * Estimate of how many approved reservations of a resource overlap an interval (they
- * get flagged for review if a maintenance window is added there), from the runs of
- * fully booked slots in GET /resources/{id}/availability.
+ * Exact count of approved upcoming reservations of a resource that overlap an interval
+ * (they get flagged for review if a maintenance window is added there), from
+ * GET /resources/{id}/reservations?upcoming=true.
  */
 export function useAffectedReservations(resourceId: number, startAt: string, endAt: string): number {
-  const start = useMemo(() => (startAt ? new Date(startAt) : far), [startAt]);
-  const end = useMemo(() => {
-    if (!endAt) {
-      return far;
-    }
-    // The availability endpoint accepts at most 31 days.
-    const limit = addDays(start, 30);
-    const date = new Date(endAt);
-    return date > limit ? limit : date;
-  }, [endAt, start]);
-  const slots = useAvailability(resourceId, start, end);
+  const upcoming = useUpcomingReservations(resourceId);
   return useMemo(() => {
-    if (!startAt || !endAt) {
+    if (!upcoming || !startAt || !endAt) {
       return 0;
     }
-    // Consecutive approved slots inside the interval ≈ one reservation each.
-    let runs = 0;
-    let previousApproved = false;
-    for (const slot of slots) {
-      const inside = new Date(slot.startAt) < new Date(endAt) && new Date(startAt) < new Date(slot.endAt);
-      const approved = inside && slot.status === 'APPROVED';
-      if (approved && !previousApproved) {
-        runs += 1;
-      }
-      previousApproved = approved;
+    const windowStart = new Date(startAt).getTime();
+    const windowEnd = new Date(endAt).getTime();
+    if (Number.isNaN(windowStart) || Number.isNaN(windowEnd) || windowEnd <= windowStart) {
+      return 0;
     }
-    return runs;
-  }, [slots, startAt, endAt]);
+    return upcoming.filter((r) => {
+      if (r.status !== 'APPROVED') {
+        return false;
+      }
+      const resStart = new Date(r.start_at).getTime();
+      const resEnd = new Date(r.end_at).getTime();
+      return resStart < windowEnd && windowStart < resEnd;
+    }).length;
+  }, [upcoming, startAt, endAt]);
 }
+
 
 async function reviewCount(resourceId: number): Promise<number> {
   const raw = await apiClient.get<RawReservation[]>('/reservations/needs-review', {
