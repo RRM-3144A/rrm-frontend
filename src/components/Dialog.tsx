@@ -19,6 +19,8 @@ interface DialogProps {
   footer?: ReactNode;
   /** Wider panel for long forms (e.g. "Adaugă resursă"). */
   wide?: boolean;
+  /** Extra-wide panel for the weekly resource calendar (e.g. "Reprogramează cererea"). */
+  extraWide?: boolean;
   onClose: () => void;
   children?: ReactNode;
 }
@@ -34,6 +36,7 @@ export function Dialog({
   tone = 'default',
   footer,
   wide = false,
+  extraWide = false,
   onClose,
   children,
 }: DialogProps) {
@@ -46,10 +49,16 @@ export function Dialog({
     return () => dialog?.close();
   }, []);
 
+  const dialogClass = extraWide
+    ? `${styles.dialog} ${styles.extraWide}`
+    : wide
+      ? `${styles.dialog} ${styles.wide}`
+      : styles.dialog;
+
   return (
     <dialog
       ref={ref}
-      className={wide ? `${styles.dialog} ${styles.wide}` : styles.dialog}
+      className={dialogClass}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

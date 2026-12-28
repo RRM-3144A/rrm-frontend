@@ -109,3 +109,15 @@ export async function completeTraining(id: number): Promise<Reservation> {
 export async function cancelRequest(id: number): Promise<Reservation> {
   return decide(id, 'cancel');
 }
+
+/** POST /reservations/{id}/reschedule (E1-68): moves a reservation to a new free interval. */
+export async function rescheduleRequest(
+  id: number,
+  start: Date,
+  end: Date,
+): Promise<Reservation> {
+  return decide(id, 'reschedule', {
+    start_at: start.toISOString(),
+    end_at: end.toISOString(),
+  });
+}
